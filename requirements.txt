@@ -1,0 +1,12 @@
+psycopg2-binary==2.9.10
+
+# Fase 3 - análise (3_analise.ipynb)
+pandas==2.2.3
+matplotlib==3.9.2
+SQLAlchemy==2.0.36
+ipykernel==6.29.5
+nbconvert==7.16.4
+
+# Dashboard (dashboard/app.py)
+streamlit==1.40.2
+plotly==5.24.1
