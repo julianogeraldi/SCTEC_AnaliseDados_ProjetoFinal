@@ -1,0 +1,17 @@
+# Credenciais
+.env
+
+# Dados (baixados/extraídos)
+data/
+dados/
+*.zip
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
