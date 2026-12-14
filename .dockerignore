@@ -1,0 +1,6 @@
+dados/
+base/
+.env
+__pycache__/
+*.csv
+*.zip
