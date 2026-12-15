@@ -1,0 +1,2 @@
+# scripts shell precisam de LF, mesmo com checkout no Windows
+*.sh text eol=lf

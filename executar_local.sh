@@ -53,14 +53,60 @@ fi
 echo ".env encontrado."
 
 # -----------------------------------------------------------------------------
-etapa "3/7 Criando o ambiente virtual e instalando as dependências"
-if [[ ! -x "$PY" ]]; then
-    python3 -m venv "$VENV" \
-        || erro "não foi possível criar o venv (Debian/Ubuntu: sudo apt install python3-venv)."
+etapa "3/7 Verificando o ambiente virtual e as dependências"
+
+# 3a) venv: reaproveita se existir e funcionar; senão (inexistente, incompleto,
+#     ou criado no Windows, com Scripts/ em vez de bin/) cria de novo
+if [[ -x "$PY" ]] && "$PY" -m pip --version >/dev/null 2>&1; then
+    echo "ambiente virtual encontrado em ${VENV}/"
+else
+    if [[ -e "$VENV" ]]; then
+        echo "ambiente virtual em ${VENV}/ inválido ou incompleto; recriando..."
+        rm -rf "$VENV"
+    else
+        echo "ambiente virtual não encontrado; criando em ${VENV}/ ..."
+    fi
+    if ! python3 -m venv "$VENV"; then
+        rm -rf "$VENV"   # não deixa um venv pela metade para a próxima execução
+        erro "não foi possível criar o venv (Debian/Ubuntu: sudo apt install python3-venv)."
+    fi
+    "$PY" -m pip install --quiet --upgrade pip
+    echo "ambiente virtual criado."
 fi
-"$PY" -m pip install --quiet --upgrade pip
-"$PY" -m pip install --quiet -r requirements.txt
-echo "dependências instaladas em ${VENV}/"
+
+# 3b) pacotes: confere cada linha "pacote==versão" do requirements.txt e só
+#     chama o pip se algum estiver faltando ou com versão diferente
+sed -i 's/\r$//' requirements.txt   # remove CRLF, se houver
+faltando=$("$PY" - <<'PY'
+import re
+from importlib.metadata import version, PackageNotFoundError
+
+for linha in open("requirements.txt", encoding="utf-8"):
+    linha = linha.split("#", 1)[0].strip()
+    if not linha:
+        continue
+    m = re.match(r"^([A-Za-z0-9_.\-]+)\s*(?:==\s*([^\s;]+))?", linha)
+    if not m:
+        continue
+    nome, esperada = m.groups()
+    try:
+        instalada = version(nome)
+    except PackageNotFoundError:
+        print(f"{nome} (não instalado)")
+        continue
+    if esperada and instalada != esperada:
+        print(f"{nome} (instalado {instalada}, esperado {esperada})")
+PY
+)
+if [[ -z "$faltando" ]]; then
+    echo "todas as dependências do requirements.txt já estão instaladas."
+else
+    echo "pacotes a instalar/atualizar:"
+    sed 's/^/  - /' <<< "$faltando"
+    "$PY" -m pip install --quiet -r requirements.txt \
+        || erro "falha ao instalar as dependências (verifique a conexão com a internet)."
+    echo "dependências instaladas em ${VENV}/"
+fi
 
 # -----------------------------------------------------------------------------
 etapa "4/7 Testando a conexão com o PostgreSQL"
