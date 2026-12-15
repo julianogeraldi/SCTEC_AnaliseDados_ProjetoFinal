@@ -103,7 +103,10 @@ if [[ -z "$faltando" ]]; then
 else
     echo "pacotes a instalar/atualizar:"
     sed 's/^/  - /' <<< "$faltando"
-    "$PY" -m pip install --quiet -r requirements.txt \
+    # sem --quiet: mostra o progresso (a instalação leva alguns minutos,
+    # mais ainda se o projeto estiver em /mnt/c no WSL). --timeout/--retries
+    # fazem a rede bloqueada virar erro em vez de ficar parado.
+    "$PY" -m pip install --timeout 30 --retries 3 -r requirements.txt \
         || erro "falha ao instalar as dependências (verifique a conexão com a internet)."
     echo "dependências instaladas em ${VENV}/"
 fi

@@ -59,6 +59,19 @@ ANO = "2025"
 # o link fica .../file/d/ESTE_TRECHO_E_O_ID/view -> copie o ID e cole abaixo.
 DRIVE_FILE_ID = "1R6re1574aCeqNfwJXQ_T7BwHCEsPfgvc"
 
+# URL de download direto. "confirm=t" pula a tela de aviso do Drive
+# ("arquivo grande demais para verificar virus") e entrega o .zip.
+DRIVE_URL_DOWNLOAD = (
+    "https://drive.usercontent.google.com/download"
+    f"?id={DRIVE_FILE_ID}&export=download&confirm=t"
+)
+
+# Nome com que o .zip e salvo em PASTA_DADOS (e prefixo das partes em base/)
+NOME_ZIP = f"viagens_{ANO}_6meses.zip"
+
+# Copia do zip dividida em partes (.001, .002, ...), usada se o download falhar
+PASTA_BASE = PASTA_RAIZ / "base"
+
 # Tamanho do bloco de leitura/insercao (numero de linhas por vez).
 # Ler tudo de uma vez estouraria a memoria; por isso lemos em "pedacos".
 TAMANHO_BLOCO = 50_000
